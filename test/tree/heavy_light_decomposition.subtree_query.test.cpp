@@ -30,7 +30,6 @@ int main() {
     rep (i, 0, N) {
         hld.node_query(i, [&](int j) -> void {
             seg.set(j, A[i]);
-            return;
         });
     }
 
@@ -47,7 +46,6 @@ int main() {
 
             hld.node_query(i, [&](int j) -> void {
                 seg.set(j, seg.get(j) + x);
-                return;
             });
         } else {
             int i;
@@ -56,7 +54,6 @@ int main() {
             ll ans = 0;
             hld.subtree_query(i, [&](int l, int r) -> void {
                 ans += seg.prod(l, r);
-                return;
             });
 
             cout << ans << LF;

@@ -46,8 +46,6 @@ class Matrix {
         assert(0 <= j && j < col());
 
         data[i][j] = v;
-
-        return;
     }
 
     friend bool operator==(const Matrix& lhs, const Matrix& rhs) {

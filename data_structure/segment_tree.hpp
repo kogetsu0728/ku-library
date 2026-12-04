@@ -13,7 +13,6 @@ class SegmentTree {
 
     void update(int i) {
         v[i] = op(v[i << 1], v[(i << 1) | 1]);
-        return;
     }
 
   public:
@@ -59,7 +58,5 @@ class SegmentTree {
             i >>= 1;
             update(i);
         }
-
-        return;
     }
 };

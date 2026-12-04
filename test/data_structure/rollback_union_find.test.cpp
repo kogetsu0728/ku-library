@@ -35,8 +35,6 @@ int main() {
         if (now != -1 && t[now] == 0) {
             uf.undo();
         }
-
-        return;
     };
 
     dfs(dfs, 0);

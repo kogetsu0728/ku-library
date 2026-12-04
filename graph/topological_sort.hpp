@@ -62,8 +62,6 @@ class TopologicalSort {
         } else {
             p.clear();
         }
-
-        return;
     }
 
     bool is_dag() const {
