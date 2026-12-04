@@ -31,8 +31,6 @@ class HeavyLightDecomposition {
                 swap(nv, g[v][0]);
             }
         }
-
-        return;
     }
 
     void dfs_hld(int v, int p, int& i) {
@@ -56,8 +54,6 @@ class HeavyLightDecomposition {
         }
 
         out[v] = i;
-
-        return;
     }
 
   public:
@@ -77,8 +73,6 @@ class HeavyLightDecomposition {
 
         g[u].emplace_back(v);
         g[v].emplace_back(u);
-
-        return;
     }
 
     void build() {
@@ -89,8 +83,6 @@ class HeavyLightDecomposition {
 
         int i = 0;
         dfs_hld(0, -1, i);
-
-        return;
     }
 
     int depth(int v) const {
@@ -119,16 +111,12 @@ class HeavyLightDecomposition {
         assert(init);
 
         func(in[v]);
-
-        return;
     }
 
     void subtree_query(int v, const function<void(int, int)>& func) const {
         assert(init);
 
         func(in[v], out[v]);
-
-        return;
     }
 
     void path_query(int u, int v, const function<void(int, int)>& func) const {
@@ -147,7 +135,5 @@ class HeavyLightDecomposition {
 
             v = par[top[v]];
         }
-
-        return;
     }
 };

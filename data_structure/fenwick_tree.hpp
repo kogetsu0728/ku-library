@@ -74,7 +74,5 @@ class FenwickTree {
         assert(0 <= i && i < this->size());
 
         this->add(i, value - this->get(i));
-
-        return;
     }
 };
