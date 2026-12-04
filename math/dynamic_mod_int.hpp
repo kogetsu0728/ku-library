@@ -18,8 +18,6 @@ class DynamicModInt {
     static void set_mod(int _m) {
         m = _m;
         assert(m <= INT_MAX / 2);
-
-        return;
     }
 
     static DynamicModInt raw(int _v) {

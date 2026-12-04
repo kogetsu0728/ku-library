@@ -75,15 +75,11 @@ class RollbackUnionFind {
         while (!his.empty()) {
             his.pop();
         }
-
-        return;
     }
 
     void rollback() {
         while (undo())
             ;
-
-        return;
     }
 
     vector<vector<int>> groups() const {

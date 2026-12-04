@@ -75,8 +75,6 @@ class UnionFind {
 
     void set(int x, S v) {
         val[leader(x)] = v;
-
-        return;
     }
 
     S get(int x) { return val[leader(x)]; }
