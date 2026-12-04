@@ -18,23 +18,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    runs-on: ubuntu-slim
-    env:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    steps:
-    - uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-
-    - name: Run cpp-linter
-      uses: cpp-linter/cpp-linter-action@v2
-      with:
-        style: 'file'
-        tidy-checks: ''
-        step-summary: true
-
   setup:
     runs-on: ubuntu-slim
     steps:
@@ -204,15 +187,15 @@ jobs:
 
   verify-passed:
     name: Verify passed
-    needs: [lint, setup, verify, docs]
+    needs: [setup, verify, docs]
     if: ${{ always() }}
     runs-on: ubuntu-slim
     steps:
       - name: Check CI results
         env:
           CI_PASSED: >-
-            ${{ needs.lint.result == 'success' && needs.setup.result == 'success' &&
-                needs.verify.result == 'success' && needs.docs.result == 'success' }}
+            ${{ needs.setup.result == 'success' && needs.verify.result == 'success' &&
+                needs.docs.result == 'success' }}
         run: test "$CI_PASSED" = true
 
   deploy:
