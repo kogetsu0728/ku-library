@@ -21,16 +21,16 @@ jobs:
           node-version: lts/*
 
       - name: Install commitlint
-        run: npm install -D @commitlint/cli@21.3.0
+        run: npm install -D @commitlint/cli@21.3.0 @commitlint/config-conventional@21.3.0
 
       - name: Validate PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          printf '%s\n' "$PR_TITLE" | npx commitlint --default-config
+          printf '%s\n' "$PR_TITLE" | npx commitlint
 
       - name: Validate commits
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npx commitlint --default-config --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+        run: npx commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
