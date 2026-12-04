@@ -1,0 +1,30 @@
+name: lint
+
+on:
+  push:
+    branches:
+      - "main"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-slim
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Run cpp-linter
+        uses: cpp-linter/cpp-linter-action@v2
+        with:
+          style: 'file'
+          tidy-checks: ''
+          step-summary: true
