@@ -202,6 +202,19 @@ jobs:
         with:
           verify-result: ${{ steps.all-artifacts.outputs.artifacts-root }}/Result-*/result.json
 
+  ci-passed:
+    name: CI passed
+    needs: [lint, setup, verify, docs]
+    if: ${{ always() }}
+    runs-on: ubuntu-slim
+    steps:
+      - name: Check CI results
+        env:
+          CI_PASSED: >-
+            ${{ needs.lint.result == 'success' && needs.setup.result == 'success' &&
+                needs.verify.result == 'success' && needs.docs.result == 'success' }}
+        run: test "$CI_PASSED" = true
+
   deploy:
     if: (success() || failure()) && github.ref == 'refs/heads/main' && needs.docs.outputs.upload-pages == 'true'
     needs: [docs]
