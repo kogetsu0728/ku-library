@@ -1,9 +1,0 @@
-name: cache-clear
-
-on: workflow_dispatch
-
-jobs:
-  clear:
-    runs-on: ubuntu-slim
-    steps:
-      - uses: snnaplab/delete-branch-cache-action@v1
