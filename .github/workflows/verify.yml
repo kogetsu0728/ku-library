@@ -202,8 +202,8 @@ jobs:
         with:
           verify-result: ${{ steps.all-artifacts.outputs.artifacts-root }}/Result-*/result.json
 
-  ci-passed:
-    name: CI passed
+  verify-passed:
+    name: Verify passed
     needs: [lint, setup, verify, docs]
     if: ${{ always() }}
     runs-on: ubuntu-slim
