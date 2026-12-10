@@ -3,34 +3,18 @@
 #include <utility>
 #include <vector>
 
-namespace _UnionFind {
-using S = bool;
-inline S op(S a, S b) {
-    return a ^ b;
-}
-inline S e() {
-    return false;
-}
-}  // namespace _UnionFind
-
 /**
  * @brief Union Find
  */
-template <class S = _UnionFind::S,
-          S (*combine)(S, S) = _UnionFind::op,
-          S (*identity)() = _UnionFind::e>
 class UnionFind {
   private:
     int component_count;
     std::vector<int> parent_or_size;
-    std::vector<S> values;
 
   public:
     UnionFind() : UnionFind(0) {}
     UnionFind(int n)
-        : component_count(n),
-          parent_or_size(n, -1),
-          values(n, identity()) {}
+        : component_count(n), parent_or_size(n, -1) {}
 
     int size() const {
         return component_count;
@@ -65,8 +49,6 @@ class UnionFind {
         component_count--;
         parent_or_size[x] += parent_or_size[y];
         parent_or_size[y] = x;
-        values[x] =
-            combine(values[x], values[y]);
 
         return true;
     }
@@ -87,13 +69,5 @@ class UnionFind {
         }
 
         return res;
-    }
-
-    void set(int x, S value) {
-        values[leader(x)] = value;
-    }
-
-    S get(int x) {
-        return values[leader(x)];
     }
 };
