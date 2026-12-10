@@ -17,30 +17,39 @@ inline S e() {
  * @brief Union Find
  */
 template <class S = _UnionFind::S,
-          S (*op)(S, S) = _UnionFind::op,
-          S (*e)() = _UnionFind::e>
+          S (*combine)(S, S) = _UnionFind::op,
+          S (*identity)() = _UnionFind::e>
 class UnionFind {
   private:
-    int n, comp;
-    std::vector<int> par;
-    std::vector<S> val;
+    int component_count;
+    std::vector<int> parent_or_size;
+    std::vector<S> values;
 
   public:
     UnionFind() : UnionFind(0) {}
-    UnionFind(int _n) : n(_n), comp(_n), par(_n, -1), val(_n, e()) {}
+    UnionFind(int n)
+        : component_count(n),
+          parent_or_size(n, -1),
+          values(n, identity()) {}
 
-    int size() const { return comp; }
-
-    int size(int x) { return -par[leader(x)]; }
-
-    int leader(int x) {
-        if (par[x] < 0) {
-            return x;
-        }
-        return par[x] = leader(par[x]);
+    int size() const {
+        return component_count;
     }
 
-    bool same(int x, int y) { return leader(x) == leader(y); }
+    int size(int x) {
+        return -parent_or_size[leader(x)];
+    }
+
+    int leader(int x) {
+        if (parent_or_size[x] < 0) {
+            return x;
+        }
+        return parent_or_size[x] = leader(parent_or_size[x]);
+    }
+
+    bool same(int x, int y) {
+        return leader(x) == leader(y);
+    }
 
     bool merge(int x, int y) {
         x = leader(x);
@@ -49,38 +58,42 @@ class UnionFind {
             return false;
         }
 
-        if (par[x] > par[y]) {
+        if (parent_or_size[x] > parent_or_size[y]) {
             std::swap(x, y);
         }
 
-        comp--;
-        par[x] += par[y];
-        par[y] = x;
-        val[x] = op(val[x], val[y]);
+        component_count--;
+        parent_or_size[x] += parent_or_size[y];
+        parent_or_size[y] = x;
+        values[x] =
+            combine(values[x], values[y]);
 
         return true;
     }
 
     std::vector<std::vector<int>> groups() {
-        std::vector<std::vector<int>> mem(n);
+        const int n = static_cast<int>(parent_or_size.size());
+        std::vector<std::vector<int>> members(n);
         std::vector<std::vector<int>> res;
 
         for (int i = 0; i < n; ++i) {
-            mem[leader(i)].emplace_back(i);
+            members[leader(i)].emplace_back(i);
         }
 
-        for (const auto& members : mem) {
-            if (!members.empty()) {
-                res.emplace_back(members);
+        for (const auto& group : members) {
+            if (!group.empty()) {
+                res.emplace_back(group);
             }
         }
 
         return res;
     }
 
-    void set(int x, S v) {
-        val[leader(x)] = v;
+    void set(int x, S value) {
+        values[leader(x)] = value;
     }
 
-    S get(int x) { return val[leader(x)]; }
+    S get(int x) {
+        return values[leader(x)];
+    }
 };

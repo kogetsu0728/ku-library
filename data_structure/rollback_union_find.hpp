@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <stack>
 #include <utility>
 #include <vector>
@@ -9,33 +10,41 @@
  */
 class RollbackUnionFind {
   private:
-    int n, comp;
-    std::vector<int> par;
-    std::stack<std::pair<int, int>> his;
+    int component_count;
+    std::vector<int> parent_or_size;
+    std::stack<std::pair<int, int>> history;
 
   public:
     RollbackUnionFind() : RollbackUnionFind(0) {}
-    RollbackUnionFind(int _n) : n(_n), comp(_n), par(_n, -1), his() {}
+    RollbackUnionFind(int n)
+        : component_count(n), parent_or_size(n, -1) {}
 
-    int size() const { return comp; }
-    int size(int x) const { return -par[leader(x)]; }
+    int size() const {
+        return component_count;
+    }
+
+    int size(int x) const {
+        return -parent_or_size[leader(x)];
+    }
 
     int leader(int x) const {
-        if (par[x] < 0) {
+        if (parent_or_size[x] < 0) {
             return x;
         }
 
-        return leader(par[x]);
+        return leader(parent_or_size[x]);
     }
 
-    bool same(int x, int y) const { return leader(x) == leader(y); }
+    bool same(int x, int y) const {
+        return leader(x) == leader(y);
+    }
 
     bool merge(int x, int y) {
         x = leader(x);
         y = leader(y);
 
-        his.emplace(x, par[x]);
-        his.emplace(y, par[y]);
+        history.emplace(x, parent_or_size[x]);
+        history.emplace(y, parent_or_size[y]);
 
         if (x == y) {
             return false;
@@ -45,37 +54,37 @@ class RollbackUnionFind {
             std::swap(x, y);
         }
 
-        comp--;
-        par[x] += par[y];
-        par[y] = x;
+        component_count--;
+        parent_or_size[x] += parent_or_size[y];
+        parent_or_size[y] = x;
 
         return true;
     }
 
     bool undo() {
-        if (his.empty()) {
+        if (history.empty()) {
             return false;
         }
 
-        std::vector<int> x(2);
-        for (int i = 0; i < 2; ++i) {
-            auto [v, p] = his.top();
-            his.pop();
+        std::array<int, 2> roots{};
+        for (int& root : roots) {
+            auto [saved_root, entry] = history.top();
+            history.pop();
 
-            x[i] = v;
-            par[v] = p;
+            root = saved_root;
+            parent_or_size[saved_root] = entry;
         }
 
-        if (x[0] != x[1]) {
-            comp++;
+        if (roots[0] != roots[1]) {
+            component_count++;
         }
 
         return true;
     }
 
     void snapshot() {
-        while (!his.empty()) {
-            his.pop();
+        while (!history.empty()) {
+            history.pop();
         }
     }
 
@@ -85,16 +94,17 @@ class RollbackUnionFind {
     }
 
     std::vector<std::vector<int>> groups() const {
-        std::vector<std::vector<int>> mem(n);
+        const int n = static_cast<int>(parent_or_size.size());
+        std::vector<std::vector<int>> members(n);
         std::vector<std::vector<int>> res;
 
         for (int i = 0; i < n; ++i) {
-            mem[leader(i)].emplace_back(i);
+            members[leader(i)].emplace_back(i);
         }
 
-        for (const auto& members : mem) {
-            if (!members.empty()) {
-                res.emplace_back(members);
+        for (const auto& group : members) {
+            if (!group.empty()) {
+                res.emplace_back(group);
             }
         }
 
