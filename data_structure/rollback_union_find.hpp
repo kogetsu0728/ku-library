@@ -1,6 +1,8 @@
 #pragma once
 
-#include "../template/template.hpp"
+#include <stack>
+#include <utility>
+#include <vector>
 
 /**
  * @brief Rollback Union Find (Rollback付きUnion Find)
@@ -8,8 +10,8 @@
 class RollbackUnionFind {
   private:
     int n, comp;
-    vector<int> par;
-    stack<pair<int, int>> his;
+    std::vector<int> par;
+    std::stack<std::pair<int, int>> his;
 
   public:
     RollbackUnionFind() : RollbackUnionFind(0) {}
@@ -40,7 +42,7 @@ class RollbackUnionFind {
         }
 
         if (size(x) < size(y)) {
-            swap(x, y);
+            std::swap(x, y);
         }
 
         comp--;
@@ -55,8 +57,8 @@ class RollbackUnionFind {
             return false;
         }
 
-        vector<int> x(2);
-        rep (i, 0, 2) {
+        std::vector<int> x(2);
+        for (int i = 0; i < 2; ++i) {
             auto [v, p] = his.top();
             his.pop();
 
@@ -82,17 +84,17 @@ class RollbackUnionFind {
             ;
     }
 
-    vector<vector<int>> groups() const {
-        vector<vector<int>> mem(n);
-        vector<vector<int>> res;
+    std::vector<std::vector<int>> groups() const {
+        std::vector<std::vector<int>> mem(n);
+        std::vector<std::vector<int>> res;
 
-        rep (i, 0, n) {
+        for (int i = 0; i < n; ++i) {
             mem[leader(i)].emplace_back(i);
         }
 
-        rep (i, 0, n) {
-            if (!mem[i].empty()) {
-                res.emplace_back(mem[i]);
+        for (const auto& members : mem) {
+            if (!members.empty()) {
+                res.emplace_back(members);
             }
         }
 

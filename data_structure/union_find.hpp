@@ -1,16 +1,17 @@
 #pragma once
 
-#include "../template/template.hpp"
+#include <utility>
+#include <vector>
 
 namespace _UnionFind {
 using S = bool;
-S op(S a, S b) {
+inline S op(S a, S b) {
     return a ^ b;
 }
-S e() {
+inline S e() {
     return false;
 }
-};  // namespace _UnionFind
+}  // namespace _UnionFind
 
 /**
  * @brief Union Find
@@ -21,8 +22,8 @@ template <class S = _UnionFind::S,
 class UnionFind {
   private:
     int n, comp;
-    vector<int> par;
-    vector<S> val;
+    std::vector<int> par;
+    std::vector<S> val;
 
   public:
     UnionFind() : UnionFind(0) {}
@@ -33,8 +34,9 @@ class UnionFind {
     int size(int x) { return -par[leader(x)]; }
 
     int leader(int x) {
-        if (par[x] < 0)
+        if (par[x] < 0) {
             return x;
+        }
         return par[x] = leader(par[x]);
     }
 
@@ -43,11 +45,13 @@ class UnionFind {
     bool merge(int x, int y) {
         x = leader(x);
         y = leader(y);
-        if (x == y)
+        if (x == y) {
             return false;
+        }
 
-        if (par[x] > par[y])
-            swap(x, y);
+        if (par[x] > par[y]) {
+            std::swap(x, y);
+        }
 
         comp--;
         par[x] += par[y];
@@ -57,16 +61,17 @@ class UnionFind {
         return true;
     }
 
-    vector<vector<int>> groups() {
-        vector<vector<int>> mem(n), res;
+    std::vector<std::vector<int>> groups() {
+        std::vector<std::vector<int>> mem(n);
+        std::vector<std::vector<int>> res;
 
-        rep (i, 0, n) {
+        for (int i = 0; i < n; ++i) {
             mem[leader(i)].emplace_back(i);
         }
 
-        rep (i, 0, n) {
-            if (!mem[i].empty()) {
-                res.emplace_back(mem[i]);
+        for (const auto& members : mem) {
+            if (!members.empty()) {
+                res.emplace_back(members);
             }
         }
 

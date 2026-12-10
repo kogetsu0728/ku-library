@@ -1,6 +1,8 @@
 #pragma once
 
-#include "../template/template.hpp"
+#include <cassert>
+#include <utility>
+#include <vector>
 
 /**
  * @brief Weighted Union Find (重み付きUnion Find)
@@ -9,8 +11,8 @@ template <class T>
 class WeightedUnionFind {
   private:
     int n, comp;
-    vector<int> par, rank;
-    vector<T> wei;
+    std::vector<int> par, rank;
+    std::vector<T> wei;
 
   public:
     WeightedUnionFind() : WeightedUnionFind(0) {}
@@ -50,7 +52,7 @@ class WeightedUnionFind {
         }
 
         if (size(x) < size(y)) {
-            swap(x, y);
+            std::swap(x, y);
             w = -w;
         }
 
@@ -72,16 +74,17 @@ class WeightedUnionFind {
         return weight(y) - weight(x);
     }
 
-    vector<vector<int>> groups() {
-        vector<vector<int>> mem(n), res;
+    std::vector<std::vector<int>> groups() {
+        std::vector<std::vector<int>> mem(n);
+        std::vector<std::vector<int>> res;
 
-        rep (i, 0, n) {
+        for (int i = 0; i < n; ++i) {
             mem[leader(i)].push_back(i);
         }
 
-        rep (i, 0, n) {
-            if (!mem[i].empty()) {
-                res.push_back(mem[i]);
+        for (const auto& members : mem) {
+            if (!members.empty()) {
+                res.push_back(members);
             }
         }
 
