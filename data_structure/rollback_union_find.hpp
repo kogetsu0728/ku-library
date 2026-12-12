@@ -89,8 +89,8 @@ class RollbackUnionFind {
     }
 
     void rollback() {
-        while (undo())
-            ;
+        while (undo()) {
+        }
     }
 
     std::vector<std::vector<int>> groups() const {
