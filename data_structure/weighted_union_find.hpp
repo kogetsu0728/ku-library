@@ -1,6 +1,8 @@
 #pragma once
 
-#include "../template/template.hpp"
+#include <cassert>
+#include <utility>
+#include <vector>
 
 /**
  * @brief Weighted Union Find (重み付きUnion Find)
@@ -8,40 +10,50 @@
 template <class T>
 class WeightedUnionFind {
   private:
-    int n, comp;
-    vector<int> par, rank;
-    vector<T> wei;
+    int component_count;
+    std::vector<int> parent_or_size;
+    std::vector<T> weights;
 
   public:
     WeightedUnionFind() : WeightedUnionFind(0) {}
-    WeightedUnionFind(int _n) : WeightedUnionFind(_n, T(0)) {}
-    WeightedUnionFind(int _n, const T& _e)
-        : n(_n), comp(_n), par(_n, -1), rank(_n), wei(n, _e) {}
+    WeightedUnionFind(int n) : WeightedUnionFind(n, T(0)) {}
+    WeightedUnionFind(int n, const T& zero)
+        : component_count(n),
+          parent_or_size(n, -1),
+          weights(n, zero) {}
 
-    int size() const { return comp; }
-    int size(int x) { return -par[leader(x)]; }
+    int size() const {
+        return component_count;
+    }
+
+    int size(int x) {
+        return -parent_or_size[leader(x)];
+    }
 
     int leader(int x) {
-        if (par[x] < 0) {
+        if (parent_or_size[x] < 0) {
             return x;
         }
 
-        int rx = leader(par[x]);
-        wei[x] += wei[par[x]];
+        const int parent = parent_or_size[x];
+        const int root = leader(parent);
+        weights[x] += weights[parent];
 
-        return par[x] = rx;
+        return parent_or_size[x] = root;
     }
 
     T weight(int x) {
         leader(x);
 
-        return wei[x];
+        return weights[x];
     }
 
-    bool same(int x, int y) { return leader(x) == leader(y); }
+    bool same(int x, int y) {
+        return leader(x) == leader(y);
+    }
 
-    bool merge(int x, int y, T w) {
-        w += weight(x) - weight(y);
+    bool merge(int x, int y, T delta) {
+        delta += weight(x) - weight(y);
         x = leader(x);
         y = leader(y);
 
@@ -50,18 +62,14 @@ class WeightedUnionFind {
         }
 
         if (size(x) < size(y)) {
-            swap(x, y);
-            w = -w;
+            std::swap(x, y);
+            delta = -delta;
         }
 
-        if (rank[x] == rank[y]) {
-            rank[x]++;
-        }
-
-        comp--;
-        par[x] += par[y];
-        par[y] = x;
-        wei[y] = w;
+        component_count--;
+        parent_or_size[x] += parent_or_size[y];
+        parent_or_size[y] = x;
+        weights[y] = delta;
 
         return true;
     }
@@ -72,16 +80,18 @@ class WeightedUnionFind {
         return weight(y) - weight(x);
     }
 
-    vector<vector<int>> groups() {
-        vector<vector<int>> mem(n), res;
+    std::vector<std::vector<int>> groups() {
+        const int n = static_cast<int>(parent_or_size.size());
+        std::vector<std::vector<int>> members(n);
+        std::vector<std::vector<int>> res;
 
-        rep (i, 0, n) {
-            mem[leader(i)].push_back(i);
+        for (int i = 0; i < n; ++i) {
+            members[leader(i)].push_back(i);
         }
 
-        rep (i, 0, n) {
-            if (!mem[i].empty()) {
-                res.push_back(mem[i]);
+        for (const auto& group : members) {
+            if (!group.empty()) {
+                res.push_back(group);
             }
         }
 

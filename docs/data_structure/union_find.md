@@ -5,37 +5,32 @@ documentation_of: ../../data_structure/union_find.hpp
 
 ## 概要
 
-集合ごとに集約値を持てる Union Find。頂点は `0` から `n-1`。デフォルトの `S` は `bool`、`op` は XOR、`e` は `false`。独自の値を使う場合、`op` は結合的かつ可換、`e` は単位元とする。併合時は集合サイズによって根を入れ替えるため、`op` に渡す値の順序は `merge(x, y)` の引数順と一致するとは限らない。
+頂点の連結成分を管理する．頂点は `0` から `n-1`．成分ごとに値を集約する場合は `CommMonoidUnionFind` を使う．
 
 ## コンストラクタと操作
 
 ```cpp
-UnionFind<> uf(n);
-UnionFind<S, op, e> uf_with_values(n);
+UnionFind uf(n);
 ```
 
 ### `size()`
 
-連結成分数
+連結成分数を返す．
 
 ### `size(x)`
 
-`x` を含む成分の頂点数
+`x` を含む成分の頂点数を返す．
 
 ### `leader(x)` / `same(x, y)`
 
-代表元 / 同じ成分か
+`leader(x)` は `x` の成分の代表元を返す．`same(x, y)` は2頂点が同じ成分に属するとき `true` を返す．
 
 ### `merge(x, y)`
 
-成分を併合。新たに併合した場合 `true`。値は `op` でまとめる
-
-### `set(x, v)` / `get(x)`
-
-`x` の成分の集約値を直接設定 / 取得
+`x` と `y` の成分を併合し，新たに併合した場合は `true` を返す．
 
 ### `groups()`
 
-成分ごとの頂点一覧
+成分ごとの頂点一覧を返す．
 
-`set` は成分値全体を上書きし、頂点単位の値を保持しない。`groups()` は $O(n\alpha(n))$、その他の集合操作は償却 $O(\alpha(n))$、`size()` は $O(1)$。
+`groups()` は $O(n\alpha(n))$，`size()` は $O(1)$，その他の操作は償却 $O(\alpha(n))$．
